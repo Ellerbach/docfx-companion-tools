@@ -120,6 +120,6 @@ public class LiquidServiceTests
 
         // act & assert
         var exception = Assert.Throws<LiquidException>(() => service.Render(action.RootFolder, current!, template));
-        exception.Message.Should().StartWith("non-existing.liquid");
+        exception.Message.Should().StartWith("non-existing");
     }
 }

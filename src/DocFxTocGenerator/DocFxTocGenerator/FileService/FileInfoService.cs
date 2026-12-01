@@ -138,9 +138,9 @@ public class FileInfoService
         string cleantitle = title;
         cleantitle = Regex.Replace(cleantitle, @"([\[\]\:`\\{}()\*/])", string.Empty);
         cleantitle = Regex.Replace(cleantitle, @"[-_+\s]+", " ");
-        cleantitle = camelCase ?
-            string.Concat(cleantitle.First().ToString().ToLowerInvariant(), cleantitle.AsSpan(1)) :
-            string.Concat(cleantitle.First().ToString().ToUpperInvariant(), cleantitle.AsSpan(1));
+        cleantitle = camelCase
+            ? string.Concat(cleantitle.First().ToString().ToLowerInvariant(), cleantitle.AsSpan(1))
+            : string.Concat(cleantitle.First().ToString().ToUpperInvariant(), cleantitle.AsSpan(1));
         return cleantitle;
     }
 
