@@ -131,8 +131,9 @@ rootCommand.SetAction(async (ParseResult parseResult, CancellationToken cancella
             IndexGenerationStrategy.Never && parseResult.GetValue(deprecatedIndexOption))
     {
         // only use deprecated setting when indexing is not given.
-        indexing = parseResult.GetValue(deprecatedNoIndexWithOneFileOption) ?
-                                    IndexGenerationStrategy.NotExistMulti : IndexGenerationStrategy.NotExists;
+        indexing = parseResult.GetValue(deprecatedNoIndexWithOneFileOption)
+            ? IndexGenerationStrategy.NotExistMulti
+            : IndexGenerationStrategy.NotExists;
     }
 
     // execute the generator

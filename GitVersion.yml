@@ -1,63 +1,66 @@
-mode: ContinuousDelivery
-branches:
-  main:
-    regex: ^main
-    mode: ContinuousDeployment
-    label: ''
-    increment: Minor
-    prevent-increment:
-      of-merged-branch: true
-    track-merge-target: false
-    tracks-release-branches: false
-    is-release-branch: false
-    is-main-branch: true
-  release:
-    regex: ^releases?[/-]
-    label: beta
-    increment: Patch
-    prevent-increment:
-      of-merged-branch: true
-    track-merge-target: false
-    tracks-release-branches: false
-    is-release-branch: true
-    pre-release-weight: 1000
-  feature:
-    regex: ^features?[/-]
-    label: 'alpha'
-    increment: Inherit
-    prevent-increment:
-      of-merged-branch: false
-    track-merge-target: false
-    tracks-release-branches: false
-    is-release-branch: false
-  pull-request:
-    regex: ^(pull|pull\-requests|pr)[/-]
-    label: alpha
-    increment: Inherit
-    prevent-increment:
-      of-merged-branch: false
-    label-number-pattern: '[/-](?<Number>\d+)[-/]'
-    track-merge-target: false
-    tracks-release-branches: false
-    is-release-branch: false
-  hotfix:
-    regex: ^hotfix(es)?[/-]
-    label: beta
-    increment: Patch
-    prevent-increment:
-      of-merged-branch: false
-    track-merge-target: false
-    tracks-release-branches: false
-    is-release-branch: false
-  support:
-    regex: ^support[/-]
-    label: ''
-    increment: Patch
-    prevent-increment:
-      of-merged-branch: true
-    track-merge-target: false
-    tracks-release-branches: false
-    is-release-branch: false
-ignore:
-  sha: []
-merge-message-formats: {}
+calculation:
+  mode: ContinuousDelivery
+  branches:
+    main:
+      regex: ^main
+      mode: ContinuousDeployment
+      label: ''
+      increment: Minor
+      prevent-increment:
+        of-merged-branch: true
+      track-merge-target: false
+      tracks-release-branches: false
+      is-release-branch: false
+      is-main-branch: true
+    release:
+      regex: ^releases?[/-]
+      label: beta
+      increment: Patch
+      prevent-increment:
+        of-merged-branch: true
+      track-merge-target: false
+      tracks-release-branches: false
+      is-release-branch: true
+    feature:
+      regex: ^features?[/-]
+      label: 'alpha'
+      increment: Inherit
+      prevent-increment:
+        of-merged-branch: false
+      track-merge-target: false
+      tracks-release-branches: false
+      is-release-branch: false
+    pull-request:
+      regex: ^(pull|pull\-requests|pr)[/-]
+      label: alpha
+      increment: Inherit
+      prevent-increment:
+        of-merged-branch: false
+      track-merge-target: false
+      tracks-release-branches: false
+      is-release-branch: false
+    hotfix:
+      regex: ^hotfix(es)?[/-]
+      label: beta
+      increment: Patch
+      prevent-increment:
+        of-merged-branch: false
+      track-merge-target: false
+      tracks-release-branches: false
+      is-release-branch: false
+    support:
+      regex: ^support[/-]
+      label: ''
+      increment: Patch
+      prevent-increment:
+        of-merged-branch: true
+      track-merge-target: false
+      tracks-release-branches: false
+      is-release-branch: false
+  ignore:
+    sha: []
+  merge-message-formats: {}
+output:
+  branches:
+    release:
+      pre-release-weight: 1000
