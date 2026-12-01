@@ -50,10 +50,7 @@ public class LiquidService
         if (parser.TryParse(templateContent, out IFluidTemplate template, out string error))
         {
             // now do the actual parsing
-            TemplateOptions options = new TemplateOptions();
-            options.MemberAccessStrategy = new UnsafeMemberAccessStrategy();
-
-            var ctx = new TemplateContext(new { }, options, true);
+            var ctx = new TemplateContext();
 
             ctx.SetValue("current", currentFolder);
             ctx.SetValue("root", rootFolder);
