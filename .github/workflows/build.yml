@@ -29,6 +29,11 @@ jobs:
           Write-Host "Start building $($sln.FullName)"
 
           & dotnet restore $sln.FullName
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+
           & dotnet build $sln.FullName --no-restore
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+
           & dotnet test $sln.FullName --no-build --verbosity normal
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
         }

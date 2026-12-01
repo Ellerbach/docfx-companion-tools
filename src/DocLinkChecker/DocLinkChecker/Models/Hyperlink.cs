@@ -181,9 +181,9 @@ namespace DocLinkChecker.Models
 
                     // we want to know that the link is not starting with a # for local reference.
                     // if local reference, return the filename otherwise the calculated path.
-                    string destFullPath = pos != 0 ?
-                        Path.Combine(Path.GetDirectoryName(FilePath), UrlWithoutTopic) :
-                        FilePath;
+                    string destFullPath = pos != 0
+                        ? Path.Combine(Path.GetDirectoryName(FilePath), UrlWithoutTopic)
+                        : FilePath;
                     return Path.GetFullPath(destFullPath).NormalizePath();
                 }
 
