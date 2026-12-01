@@ -207,6 +207,8 @@ namespace DocFxOpenApi
                         {
                             this.CreateSingleExampleFromMultipleExamples(content, $"{description} requestBody {mediaType}");
 
+                            // Preserve the single schema example used by the OpenAPI v2 output.
+#pragma warning disable CS0618
                             if (content is { Example: not null, Schema: { Example: null } schema })
                             {
                                 var (effectiveSchema, id) = schema switch
@@ -225,6 +227,7 @@ namespace DocFxOpenApi
                                 _message.Verbose($"[OpenAPIv2 compatibility] Setting type example from sample requestBody example for {id} from {operation.OperationId}");
                                 effectiveSchema.Example = content.Example;
                             }
+#pragma warning restore CS0618
                         }
                     }
                 }
