@@ -29,5 +29,6 @@
     <PackageReference Include="Microsoft.Extensions.Hosting" Version="11.0.0" />
     <PackageReference Include="Microsoft.Extensions.FileSystemGlobbing" Version="11.0.0" />
     <None Include="..\README.md" Pack="true" PackagePath="" />
+    <PackageReference Include="System.Text.Json" Version="11.0.1" />
   </ItemGroup>
 </Project>
