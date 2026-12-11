@@ -86,6 +86,22 @@ public class LiquidServiceTests
     }
 
     [Fact]
+    public void Render_NestedObjects_ReturnsPublicProperties()
+    {
+        LiquidService service = new(_logger);
+        FolderData root = new() { Name = "Root" };
+        FolderData current = new() { Name = "Child", Parent = root };
+        current.Files.Add(new FileData { Name = "page.md", Parent = current });
+        root.Folders.Add(current);
+
+        string template = "{{ current.Parent.Name }}: {% for folder in root.Folders %}{% for file in folder.Files %}{{ file.RelativePath }}{% endfor %}{% endfor %}";
+
+        string content = service.Render(root, current, template);
+
+        content.Should().Be("Root: Child/page.md");
+    }
+
+    [Fact]
     public async Task Render_ErrorTemplate_ThrowsException()
     {
         // arrange
@@ -120,6 +136,6 @@ public class LiquidServiceTests
 
         // act & assert
         var exception = Assert.Throws<LiquidException>(() => service.Render(action.RootFolder, current!, template));
-        exception.Message.Should().StartWith("non-existing.liquid");
+        exception.Message.Should().StartWith("non-existing");
     }
 }

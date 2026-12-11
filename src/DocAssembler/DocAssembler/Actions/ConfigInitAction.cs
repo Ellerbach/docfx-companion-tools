@@ -79,13 +79,14 @@ public class ConfigInitAction
                         SourceFolder = "backend",
                         DestinationFolder = "services",
                         Files = { "**/docs/**" },
-                        UrlReplacements = [
-                                new Replacement
-                                {
-                                    Expression = "/[Dd]ocs/",
-                                    Value = "/",
-                                }
-                            ],
+                        UrlReplacements =
+                        [
+                            new Replacement
+                            {
+                                Expression = "/[Dd]ocs/",
+                                Value = "/",
+                            },
+                        ],
                     },
                 ],
             };
