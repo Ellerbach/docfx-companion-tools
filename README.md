@@ -184,7 +184,7 @@ Before running a release:
    - **Repository:** `docfx-companion-tools`
    - **Workflow file:** `release-and-publish.yml` (filename only)
    - **Environment:** leave empty; this workflow does not use a GitHub environment.
-   - **Scopes/packages:** allow publishing new versions of `DocAssembler`, `DocFxTocGenerator`, `DocLinkChecker`, `DocLanguageTranslator`, and `DocFxOpenApi`. If the UI accepts one glob per policy, create policies for the individual package IDs or use a pattern covering all five. Allow new packages only if needed.
+   - **Scopes/packages:** configure this single policy to allow publishing new versions of all five package IDs: `DocAssembler`, `DocFxTocGenerator`, `DocLinkChecker`, `DocLanguageTranslator`, and `DocFxOpenApi`. Do not create separate per-package policies. If publishing is rejected because a package is outside the policy scope, retrying will not resolve the rejection; update the policy scope.
 2. In GitHub, open **Settings > Secrets and variables > Actions** and add a repository secret named `NUGET_USER`. Set it to the authenticating NuGet.org user's profile name, not an email address or organization name.
 3. If repository or organization Actions policies restrict allowed actions, allow `NuGet/login@v1`. The workflow explicitly requests `id-token: write` for OIDC, `contents: write` for releases, and `pull-requests: read` for the changelog.
 4. Run **Release & Publish** manually from the trusted release branch (normally `main`). After a successful NuGet publish, delete the obsolete GitHub secret `NUGET_TOOLS` and revoke its old NuGet.org API key if no other publisher uses it.
