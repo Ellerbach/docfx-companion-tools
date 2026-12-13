@@ -172,6 +172,27 @@ The repository requires the [.NET 10 SDK](https://dotnet.microsoft.com/download/
 
 The [Build & Test workflow](./.github/workflows/build.yml) restores, builds, and tests each solution individually. Release packaging is automated through the repository's **Release & Publish** workflow; maintainers can reproduce it with `pack.ps1` after running the build script.
 
+### Release publishing setup
+
+The [Release & Publish workflow](./.github/workflows/release-and-publish.yml) uses [NuGet Trusted Publishing](https://learn.microsoft.com/en-us/nuget/nuget-org/trusted-publishing) to obtain a short-lived API key through GitHub Actions OIDC.
+
+Before running a release:
+
+1. On NuGet.org, sign in and open **Trusted Publishing** from your account menu. Create a GitHub policy with:
+   - **Policy owner:** the user or organization that owns the packages. The authenticating user must have permission to publish them.
+   - **Repository owner:** `Ellerbach`
+   - **Repository:** `docfx-companion-tools`
+   - **Workflow file:** `release-and-publish.yml` (filename only)
+   - **Environment:** leave empty; this workflow does not use a GitHub environment.
+   - **Scopes/packages:** configure this single policy to allow publishing new versions of all five package IDs: `DocAssembler`, `DocFxTocGenerator`, `DocLinkChecker`, `DocLanguageTranslator`, and `DocFxOpenApi`. Do not create separate per-package policies. If publishing is rejected because a package is outside the policy scope, retrying will not resolve the rejection; update the policy scope.
+2. In GitHub, open **Settings > Secrets and variables > Actions** and add a repository secret named `NUGET_USER`. Set it to the authenticating NuGet.org user's profile name, not an email address or organization name.
+3. If repository or organization Actions policies restrict allowed actions, allow `NuGet/login@v1`. The workflow explicitly requests `id-token: write` for OIDC, `contents: write` for releases, and `pull-requests: read` for the changelog.
+4. Run **Release & Publish** manually from the trusted release branch (normally `main`). After a successful NuGet publish, delete the obsolete GitHub secret `NUGET_TOOLS` and revoke its old NuGet.org API key if no other publisher uses it.
+
+Keep the `CHOCO_TOKEN` secret: Chocolatey publishing is unchanged and does not use NuGet.org's trusted publishing. No Azure application or client secret is needed.
+
+For additional release protection, configure a GitHub environment with deployment branch restrictions and optional required reviewers, add the same `environment` name to the release job, and set that exact environment in the NuGet policy. Without an environment, the policy does not restrict which branch can run the trusted workflow.
+
 ## License
 
 DocFX Companion Tools is licensed under the [MIT License](LICENSE). See [THIRD-PARTY-NOTICES.TXT](THIRD-PARTY-NOTICES.TXT) for third-party notices. Several tools originated from work done with [ZF](https://www.zf.com/).
