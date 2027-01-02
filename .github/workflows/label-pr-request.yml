@@ -1,0 +1,14 @@
+name: PR label request
+
+# The privileged labeler runs separately and never executes pull request code.
+on:
+  pull_request:
+    types: [opened, synchronize, reopened, edited]
+
+permissions: {}
+
+jobs:
+  request:
+    runs-on: ubuntu-latest
+    steps:
+      - run: echo "Requesting PR labels"

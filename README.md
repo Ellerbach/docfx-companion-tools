@@ -164,6 +164,8 @@ Issues and pull requests are welcome. Keep pull requests focused and add one or 
 | 🐛 Fixes | `fix`, `bug` |
 | 📄 Documentation | `documentation` |
 
+If automatic labeling does not run (for example, because a PR has merge conflicts or skips CI), a maintainer can open **Actions > Label PR > Run workflow**, select the default branch, and enter the open PR number.
+
 The repository requires the [.NET 10 SDK](https://dotnet.microsoft.com/download/dotnet/10.0). Build and package all tools from PowerShell with:
 
 ```powershell
