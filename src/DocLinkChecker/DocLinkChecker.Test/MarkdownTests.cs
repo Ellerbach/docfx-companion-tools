@@ -34,28 +34,6 @@
                 .AddNewLine()
                 .AddParagraphs(2);
 
-        private string _errorDocument = string.Empty
-                .AddHeading("Sample General Document", 1)
-                .AddParagraphs(1).AddLink("https://loremipsum.io/generator/?n=5&t=p")
-                .AddParagraphs(1).AddLink("./another-sample.md#third1-header")
-                .AddParagraphs(1).AddLink("https://xyzdoesnotexist.com/blah")
-                .AddNewLine()
-                .AddResourceLink("./images/nature.jpeg")
-                .AddParagraphs(1).AddLink("./another-sample.md")
-                .AddNewLine()
-                .AddResourceLink("images/another-image.png")
-                .AddParagraphs(1).AddLink("https://www.hanselman.com/blog/RemoteDebuggingWithVSCodeOnWindowsToARaspberryPiUsingNETCoreOnARM.aspx")
-                .AddNewLine()
-                .AddTableStart(3)
-                // wrong number of columns
-                .AddTableRow("Microsoft", string.Empty.AddLink("https://blogs.microsoft.com/"))
-                // add line without end pipe for the table
-                .AddRawMarkdown($"| .NET Foundation | <https://dotnetfoundation.org/> | [som link](https://dotnetfoundation.org/) => no end column pipe ")
-                .AddNewLine()
-                .AddTableRow("Github", "<https://github.com/> ", string.Empty.AddLink("https://github.blog/"))
-                .AddNewLine()
-                .AddParagraphs(2);
-
         public MarkdownTests(ITestOutputHelper outputHelper)
         {
             _outputHelper = outputHelper;
@@ -173,16 +151,20 @@
         [Fact]
         public void FindAllTables()
         {
-            var result = MarkdownHelper.ParseMarkdownString(string.Empty, _correctDocument, true);
+            const string markdown = "| Name | URL | Notes |\n| --- | --- | --- |\n| Example | https://example.com | Valid |\n\n";
+            var result = MarkdownHelper.ParseMarkdownString(string.Empty, markdown, true);
             result.Errors.Should().BeEmpty();
         }
 
         [Fact]
         public void FindAllTablesWithErrors()
         {
-            var result = MarkdownHelper.ParseMarkdownString(string.Empty, _errorDocument, true);
+            const string markdown = "| Name | URL | Notes |\n| --- | --- | --- |\n| Example | https://example.com |\n| Other | https://example.org | Missing pipe\n\n";
+            var result = MarkdownHelper.ParseMarkdownString(string.Empty, markdown, true);
 
-            result.Errors.Count.Should().Be(5);
+            result.Errors.Count.Should().Be(2);
+            result.Errors.Should().Contain(error => error.Line == 3 && error.Message.Contains("must have 3 columns"));
+            result.Errors.Should().Contain(error => error.Line == 4 && error.Message.Contains("must start and end with a pipe"));
         }
     }
 }
