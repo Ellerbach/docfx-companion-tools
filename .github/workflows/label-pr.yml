@@ -1,8 +1,9 @@
 name: Label PR
 
 on:
-  pull_request_target:
-    types: [opened, synchronize, reopened, edited]
+  workflow_run:
+    workflows: [PR label request]
+    types: [completed]
 
 permissions:
   contents: read
@@ -10,42 +11,74 @@ permissions:
 
 jobs:
   label:
+    if: github.event.workflow_run.event == 'pull_request' && github.event.workflow_run.conclusion == 'success'
     runs-on: ubuntu-latest
 
     steps:
-      - name: Apply file-based labels
-        uses: actions/labeler@v7
-        with:
-          sync-labels: true
-
-      - name: Apply title-based labels
+      - name: Find matching open pull requests
+        id: pull-requests
         uses: actions/github-script@v9
         with:
           script: |
-            const title = (context.payload.pull_request.title || '').toLowerCase();
-            const labelsToAdd = new Set();
-            const tokens = title.match(/[a-z]+/g) || [];
-            const tokenSet = new Set(tokens);
-
-            if (tokenSet.has('fix') || tokenSet.has('bug')) {
-              labelsToAdd.add('fix');
-              labelsToAdd.add('bug');
+            const run = context.payload.workflow_run;
+            const headRepo = run.head_repository.full_name;
+            const pulls = await github.paginate(github.rest.pulls.list, {
+              ...context.repo,
+              state: 'open',
+              head: `${run.head_repository.owner.login}:${run.head_branch}`,
+              per_page: 100
+            });
+            const numbers = pulls
+              .filter(pr => pr.head.repo?.full_name === headRepo && pr.head.sha === run.head_sha)
+              .map(pr => pr.number);
+            if (!numbers.length) {
+              core.notice('No open pull request matches this workflow run.');
             }
+            core.setOutput('numbers', numbers.join('\n'));
 
-            if (['doc', 'docs', 'documentation'].some(token => tokenSet.has(token))) {
-              labelsToAdd.add('documentation');
-            }
+      - name: Apply file-based labels
+        if: steps.pull-requests.outputs.numbers != ''
+        uses: actions/labeler@v7
+        with:
+          pr-number: ${{ steps.pull-requests.outputs.numbers }}
+          sync-labels: true
 
-            if (['feat', 'feature', 'enhancement'].some(token => tokenSet.has(token))) {
-              labelsToAdd.add('feature');
-              labelsToAdd.add('enhancement');
-            }
-
-            for (const label of labelsToAdd) {
-              await github.rest.issues.addLabels({
-                owner: context.repo.owner,
-                repo: context.repo.repo,
-                issue_number: context.payload.pull_request.number,
-                labels: [label]
+      - name: Apply title-based labels
+        if: steps.pull-requests.outputs.numbers != ''
+        uses: actions/github-script@v9
+        env:
+          PR_NUMBERS: ${{ steps.pull-requests.outputs.numbers }}
+        with:
+          script: |
+            for (const number of process.env.PR_NUMBERS.split('\n').map(Number)) {
+              const { data: pr } = await github.rest.pulls.get({
+                ...context.repo,
+                pull_number: number
               });
+              const title = pr.title.toLowerCase();
+              const labelsToAdd = new Set();
+              const tokens = title.match(/[a-z]+/g) || [];
+              const tokenSet = new Set(tokens);
+
+              if (tokenSet.has('fix') || tokenSet.has('bug')) {
+                labelsToAdd.add('fix');
+                labelsToAdd.add('bug');
+              }
+
+              if (['doc', 'docs', 'documentation'].some(token => tokenSet.has(token))) {
+                labelsToAdd.add('documentation');
+              }
+
+              if (['feat', 'feature', 'enhancement'].some(token => tokenSet.has(token))) {
+                labelsToAdd.add('feature');
+                labelsToAdd.add('enhancement');
+              }
+
+              for (const label of labelsToAdd) {
+                await github.rest.issues.addLabels({
+                  ...context.repo,
+                  issue_number: number,
+                  labels: [label]
+                });
+              }
             }
