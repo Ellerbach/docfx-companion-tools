@@ -4,6 +4,13 @@ on:
   workflow_run:
     workflows: [PR label request]
     types: [completed]
+  # For skipped or conflicted PRs, run "Label PR" on the default branch and enter the PR number.
+  workflow_dispatch:
+    inputs:
+      pull_request_number:
+        description: Open pull request number
+        required: true
+        type: string
 
 permissions:
   contents: read
@@ -11,15 +18,35 @@ permissions:
 
 jobs:
   label:
-    if: github.event.workflow_run.event == 'pull_request' && github.event.workflow_run.conclusion == 'success'
+    if: >-
+      github.event_name == 'workflow_dispatch' ||
+      (github.event.workflow_run.event == 'pull_request' && github.event.workflow_run.conclusion == 'success')
     runs-on: ubuntu-latest
 
     steps:
-      - name: Find matching open pull requests
+      - name: Select open pull requests
         id: pull-requests
         uses: actions/github-script@v9
+        env:
+          MANUAL_PR_NUMBER: ${{ inputs.pull_request_number }}
         with:
           script: |
+            if (context.eventName === 'workflow_dispatch') {
+              const value = process.env.MANUAL_PR_NUMBER;
+              if (!/^[1-9]\d*$/.test(value) || !Number.isSafeInteger(Number(value))) {
+                throw new Error('Enter a valid positive pull request number.');
+              }
+              const { data: pr } = await github.rest.pulls.get({
+                ...context.repo,
+                pull_number: Number(value)
+              });
+              if (pr.state !== 'open') {
+                throw new Error(`Pull request #${value} is not open.`);
+              }
+              core.setOutput('numbers', value);
+              return;
+            }
+
             const run = context.payload.workflow_run;
             const headRepo = run.head_repository.full_name;
             const pulls = await github.paginate(github.rest.pulls.list, {
